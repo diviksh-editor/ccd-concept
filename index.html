@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Café Coffee Day — the counter, live (concept)</title>
+<meta name="description" content="A concept redesign: the Café Coffee Day homepage built as the counter's day, 09:00 to 23:00, ordered by the hour you would actually order it.">
+<meta name="theme-color" content="#F2ECE1">
+<meta name="robots" content="noindex">
+<link rel="preload" href="rozha-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Rozha One';src:url('rozha-one-latin.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+:root{
+  --paper:#F2ECE1; --paper-2:#E8E0D1; --ink:#1A1512; --soft:#5C5148;
+  --red:#CE2318; --red-ink:#8E1610; --rule:rgba(26,21,18,.16); --rule-2:rgba(26,21,18,.08);
+  --display:'Rozha One',Georgia,'Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace;
+  --pad:20px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:8px;top:8px;z-index:99;background:var(--ink);color:var(--paper);padding:10px 14px}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
+.display{font-family:var(--display);font-weight:400;line-height:.97;letter-spacing:-.012em;margin:0}
+.kicker{font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin:0}
+.fine{font-size:13px;line-height:1.5;color:var(--soft);max-width:52ch}
+
+/* ---------- header ---------- */
+.bar{position:sticky;top:0;z-index:40;background:rgba(242,236,225,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--rule);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.bar.hide{transform:translateY(-100%)}
+.bar-in{display:flex;align-items:center;gap:12px;height:58px;max-width:1180px;margin:0 auto;padding:0 var(--pad)}
+.mark{font-family:var(--display);font-size:19px;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.mark span{color:var(--red)}
+.state{display:flex;align-items:center;gap:6px;font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin-left:auto}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(206,35,24,.5);animation:pulse 2.4s infinite}
+.dot.shut{background:var(--soft);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(206,35,24,.45)}70%{box-shadow:0 0 0 7px rgba(206,35,24,0)}100%{box-shadow:0 0 0 0 rgba(206,35,24,0)}}
+.nav-desk{display:none}
+.idx-btn{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--rule);
+  padding:9px 12px;border-radius:2px;background:transparent}
+.idx-btn:active{background:var(--paper-2)}
+
+/* ---------- hero ---------- */
+.hero{padding:26px 0 0}
+.eyebrow{font:600 11px/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin:0 0 18px}
+.hero h1{font-size:clamp(39px,11.4vw,78px);margin:0 0 14px}
+.hero h1 .line{display:block;overflow:hidden}
+.hero h1 .line>span{display:block;transform:translateY(105%);animation:rise .9s cubic-bezier(.19,1,.22,1) forwards}
+.hero h1 .line:nth-child(2)>span{animation-delay:.1s}
+@keyframes rise{to{transform:translateY(0)}}
+.hero .meta{display:flex;align-items:baseline;gap:10px;font:600 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:0 0 10px}
+.hero .meta b{color:var(--ink);font-weight:600}
+.lede{font-size:17px;line-height:1.5;color:var(--ink);max-width:34ch;margin:0 0 22px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;
+  border-radius:2px;font:600 13px/1 var(--sans);letter-spacing:.02em;border:1px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:active{transform:translateY(1px)}
+.hero-fig{margin:0;position:relative;overflow:hidden;border-radius:2px;background:var(--paper-2)}
+.hero-fig img{width:100%;aspect-ratio:4/5;object-fit:cover;transform:scale(1.06);transition:transform 1.6s cubic-bezier(.19,1,.22,1)}
+.hero-fig.in img{transform:scale(1)}
+.hero-fig figcaption{position:absolute;left:0;bottom:0;right:0;display:flex;justify-content:space-between;gap:10px;
+  padding:12px 14px;background:linear-gradient(to top,rgba(15,11,9,.82),rgba(15,11,9,0));color:#F6EFE4;
+  font:600 10px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.hero-fig figcaption em{font-style:normal;opacity:.72}
+
+/* ---------- day ---------- */
+.day{padding:64px 0 10px}
+.sec-head{display:grid;gap:10px;margin-bottom:26px}
+.sec-head h2{font-size:clamp(31px,8.6vw,58px)}
+.stops-wrap{position:relative}
+.stops{list-style:none;margin:0;padding:0;position:relative}
+.rail{position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--rule)}
+.rail i{position:absolute;left:0;top:0;width:1px;height:0;background:var(--red)}
+.now{position:absolute;left:0;display:flex;align-items:center;gap:8px;transform:translateY(-50%);pointer-events:none;
+  font:600 9px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+.now b{width:11px;height:11px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(206,35,24,.14)}
+.stop{display:grid;grid-template-columns:1fr;gap:0;padding:0 0 44px 34px;position:relative}
+.stop::before{content:"";position:absolute;left:0;top:7px;width:11px;height:11px;border-radius:50%;background:var(--paper);border:1px solid var(--ink)}
+.stop.past::before{background:var(--ink);border-color:var(--ink)}
+.stop.now-stop::before{background:var(--red);border-color:var(--red);box-shadow:0 0 0 4px rgba(206,35,24,.14)}
+.stop-t{font:600 11px/1 var(--mono);letter-spacing:.12em;color:var(--soft);display:flex;gap:10px;align-items:center;margin:0 0 10px}
+.stop-t b{color:var(--ink);font-size:13px;letter-spacing:.06em}
+.stop-t .live{color:var(--red)}
+.stop h3{font-size:clamp(26px,7.4vw,40px);margin:0 0 8px}
+.cat{font:600 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin:0 0 10px}
+.say{font-size:16px;line-height:1.5;color:var(--ink);margin:0 0 14px;max-width:36ch}
+.picks{list-style:none;margin:0 0 16px;padding:0;border-top:1px solid var(--rule-2)}
+.picks li{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule-2);font-size:15px}
+.picks li span{flex:1}
+.picks li em{font:600 9px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--soft);font-style:normal;
+  border:1px solid var(--rule);padding:4px 6px;border-radius:2px;white-space:nowrap}
+.stop-fig{margin:14px 0 0;overflow:hidden;border-radius:2px;background:var(--paper-2)}
+.stop-fig img{width:100%;aspect-ratio:4/3;object-fit:cover;transform:scale(1.05);transition:transform 1.4s cubic-bezier(.19,1,.22,1)}
+.stop-fig.in img{transform:scale(1)}
+
+/* ---------- board ---------- */
+.board{padding:56px 0 10px}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:18px -20px 18px;padding:0 20px 2px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:11px 13px;
+  border:1px solid var(--rule);border-radius:2px;color:var(--soft);white-space:nowrap;min-height:40px}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.menu{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.menu li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--rule-2);
+  animation:row .38s cubic-bezier(.2,.7,.2,1) both}
+@keyframes row{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.menu .n{font-size:16px;line-height:1.35;font-weight:600;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.menu .n em{font:600 8.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--red);
+  border:1px solid rgba(206,35,24,.35);padding:3px 5px;border-radius:2px;white-space:nowrap}
+.menu .d{grid-column:1;font-size:13.5px;line-height:1.45;color:var(--soft)}
+.menu .add{grid-row:1/span 2;grid-column:2;align-self:center;width:40px;height:40px;border:1px solid var(--rule);
+  border-radius:50%;font-size:19px;line-height:1;display:grid;place-items:center;color:var(--ink);transition:background .2s,color .2s,border-color .2s}
+.menu .add[data-on="1"]{background:var(--red);border-color:var(--red);color:#fff}
+
+/* ---------- cafes ---------- */
+.cafes{padding:60px 0 20px}
+.cafes h2{font-size:clamp(31px,8.6vw,58px);margin:10px 0 16px}
+.cities{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px}
+.city{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:11px 12px;border:1px solid var(--rule);
+  border-radius:2px;color:var(--soft);min-height:40px}
+.city[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.outlets{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.outlets li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 0;border-bottom:1px solid var(--rule-2)}
+.outlets .o-n{font-weight:600;font-size:15.5px}
+.outlets .o-d{grid-column:1;font-size:13px;color:var(--soft)}
+.outlets .o-t{grid-row:1/span 2;grid-column:2;align-self:center;font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--soft);text-align:right}
+.outlets .o-t.open{color:var(--red)}
+.cafe-fig{margin:22px 0 0;overflow:hidden;border-radius:2px}
+.cafe-fig img{width:100%;aspect-ratio:4/3;object-fit:cover}
+
+/* ---------- footer ---------- */
+footer{margin-top:60px;border-top:1px solid var(--ink);padding:28px 0 120px}
+.foot-mark{font-family:var(--display);font-size:26px;margin:0 0 16px}
+.foot-nav{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin-bottom:22px}
+.foot-nav a{text-decoration:none;border-bottom:1px solid var(--rule)}
+.foot-nav a:active{color:var(--red)}
+.disclaimer{font:600 11px/1.5 var(--mono);letter-spacing:.06em;color:var(--ink);border:1px solid var(--rule);
+  padding:10px 12px;border-radius:2px;display:inline-block;margin:0 0 16px}
+.credits{font-size:12px;line-height:1.6;color:var(--soft);margin:0;max-width:60ch}
+.credits a{color:var(--soft)}
+
+/* ---------- dock ---------- */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;gap:8px;padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));
+  background:rgba(242,236,225,.96);backdrop-filter:blur(12px);border-top:1px solid var(--rule)}
+.dock a,.dock button{flex:1;min-height:50px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:2px;
+  font:600 12px/1 var(--sans);letter-spacing:.04em;text-decoration:none;background:transparent}
+.dock .primary{background:var(--red);border-color:var(--red);color:#fff;flex:1.25}
+.dock .primary span{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:7px;border-radius:9px;
+  background:#fff;color:var(--red);font:700 11px/1 var(--mono);transform:scale(0);transition:transform .28s cubic-bezier(.2,1.6,.4,1)}
+.dock .primary span.on{transform:scale(1)}
+
+/* ---------- sheets ---------- */
+.sheet{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--paper);
+  transform:translateY(100%);transition:transform .42s cubic-bezier(.22,1,.22,1);overflow-y:auto;padding:0 0 40px}
+.sheet.open{transform:translateY(0)}
+.sheet-top{display:flex;align-items:center;justify-content:space-between;height:58px;border-bottom:1px solid var(--rule);
+  position:sticky;top:0;background:var(--paper);padding:0 var(--pad)}
+.sheet h2{font-size:clamp(30px,8vw,52px);margin:22px 0 18px}
+.sheet-list{list-style:none;margin:0;padding:0}
+.sheet-list a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 0;border-bottom:1px solid var(--rule-2);
+  text-decoration:none;font-family:var(--display);font-size:26px}
+.sheet-list a small{font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.close{border:1px solid var(--rule);border-radius:2px;padding:10px 12px;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.bag-item{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:14px 0;border-bottom:1px solid var(--rule-2)}
+.bag-item .bn{font-weight:600;font-size:15.5px}
+.bag-item .bc{grid-column:1;font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.qty{grid-row:1/span 2;grid-column:2;display:flex;align-items:center;gap:10px}
+.qty button{width:34px;height:34px;border:1px solid var(--rule);border-radius:50%;display:grid;place-items:center;font-size:16px}
+.qty b{min-width:14px;text-align:center;font:600 14px/1 var(--mono)}
+.sent{border:1px solid var(--ink);padding:18px;border-radius:2px;margin-top:18px}
+.sent h3{font-family:var(--display);font-size:24px;margin:0 0 8px;font-weight:400}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+@media (min-width:760px){
+  :root{--pad:40px}
+  .nav-desk{display:flex;gap:22px;margin-left:26px}
+  .nav-desk a{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--soft);padding:6px 0}
+  .nav-desk a:hover{color:var(--ink)}
+  .idx-btn{margin-left:auto}
+  .state{margin-left:0}
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:end;padding-top:56px}
+  .hero-copy{padding-bottom:8px}
+  .hero-fig img{aspect-ratio:4/5}
+  .stop{grid-template-columns:1fr 1fr;gap:0 40px;padding-left:52px}
+  .stop-t{grid-column:1/-1}
+  .stop-body{align-self:start}
+  .stop-fig{margin:0;align-self:start}
+  .stop-fig img{aspect-ratio:4/5}
+  .stop:nth-child(even) .stop-body{order:2}
+  .stop:nth-child(even) .stop-fig{order:1}
+  .board{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}
+  .board .tabs{grid-column:1;margin:18px 0 0;flex-wrap:wrap;padding:0}
+  .board .menu{grid-column:2;grid-row:1/span 3}
+  .board .fine{grid-column:1}
+  .dock{left:auto;right:24px;bottom:24px;border:1px solid var(--rule);border-radius:3px;padding:8px;max-width:420px;box-shadow:0 18px 40px rgba(26,21,18,.12)}
+  footer{padding-bottom:80px}
+  .outlets{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .hero h1 .line>span{transform:none}
+  .rv{opacity:1;transform:none}
+  .hero-fig img,.stop-fig img{transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#menu">Skip to the menu</a>
+
+<header class="bar" id="bar">
+  <div class="bar-in">
+    <a class="mark" href="#top">Café Coffee Day<span>.</span></a>
+    <nav class="nav-desk" aria-label="Primary">
+      <a href="#menu">Menu</a>
+      <a href="#day">The day</a>
+      <a href="#cafes">Cafés</a>
+    </nav>
+    <p class="state" id="state"><span class="dot" id="dot"></span><span id="stateText">Open till 23:00</span></p>
+    <button class="idx-btn" id="idxBtn" aria-expanded="false" aria-controls="index">Menu</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">A lot can happen over coffee</p>
+      <h1 class="display">
+        <span class="line"><span>The counter</span></span>
+        <span class="line"><span id="heroLine">is on the long sit.</span></span>
+      </h1>
+      <p class="meta"><b id="clock">--:--</b><span>·</span><span id="today">--</span><span>·</span><span id="cityMeta">Indore</span></p>
+      <p class="lede" id="heroLede">Cake and coffee, tables taken. This is the hour the place fills up.</p>
+      <div class="cta">
+        <a class="btn red" href="#menu" id="heroCta">Order for pickup</a>
+        <a class="btn ghost" href="#cafes">Cafés near you</a>
+      </div>
+    </div>
+    <figure class="hero-fig rv" id="heroFig">
+      <img id="heroImg" src="cake.jpg" width="720" height="900" alt="A slice of chocolate cake on a wooden board" fetchpriority="high" decoding="async">
+      <figcaption><span id="heroCat">Sweet Tooth X 32</span><em id="heroItem">Dutch Truffle Cake</em></figcaption>
+    </figure>
+  </section>
+
+  <section class="day wrap" id="day">
+    <div class="sec-head rv">
+      <p class="kicker">09:00 → 23:00, every day</p>
+      <h2 class="display">The counter’s day</h2>
+      <p class="fine">The board, put back in the order it actually gets ordered. Cold coffee at eleven, cake at seven. Hours vary by counter.</p>
+    </div>
+    <div class="stops-wrap">
+    <div class="rail" aria-hidden="true"><i id="railFill"></i></div>
+    <div class="now" id="nowMark" aria-hidden="true"><b></b><span>now</span></div>
+    <ol class="stops" id="stops">
+      <li class="stop" data-from="9" data-to="11.5">
+        <p class="stop-t"><b>09:00</b><span>First brew</span></p>
+        <div class="stop-body rv">
+          <p class="cat">Hot Classics</p>
+          <h3 class="display">The filter coffee goes on first.</h3>
+          <p class="say">Everything else waits its turn. The first hour belongs to the regulars who order without looking at the board.</p>
+          <ul class="picks">
+            <li><span>Filter Coffee</span><em>Best-seller</em></li>
+            <li><span>Cappuccino</span><em>Best-seller</em></li>
+            <li><span>Flat White</span><em>Hot</em></li>
+          </ul>
+        </div>
+        <figure class="stop-fig rv"><img src="hot-s.jpg" width="360" height="450" loading="lazy" decoding="async" alt="A cappuccino on a wooden tray beside a spoon"></figure>
+      </li>
+      <li class="stop" data-from="11.5" data-to="15">
+        <p class="stop-t"><b>11:30</b><span>The cold turn</span></p>
+        <div class="stop-body rv">
+          <p class="cat">All-Time Chillers</p>
+          <h3 class="display">Then the ice comes out and stays out.</h3>
+          <p class="say">From half eleven the cold side of the board does the work. This is the drink the chain was built on.</p>
+          <ul class="picks">
+            <li><span>Signature Cold Coffee</span><em>Classic</em></li>
+            <li><span>Tropical Iceberg</span><em>Best-seller</em></li>
+            <li><span>Cold Velvet Coffee</span><em>CCD original</em></li>
+          </ul>
+        </div>
+        <figure class="stop-fig rv"><img src="iced-s.jpg" width="360" height="450" loading="lazy" decoding="async" alt="An iced latte in a glass on a table"></figure>
+      </li>
+      <li class="stop" data-from="15" data-to="18.5">
+        <p class="stop-t"><b>15:00</b><span>Something solid</span></p>
+        <div class="stop-body rv">
+          <p class="cat">All-Day Delights</p>
+          <h3 class="display">The three o’clock hunger is real.</h3>
+          <p class="say">Toasted, grilled, sandwiched. The savoury half of the board, ordered in twos by people sharing a table.</p>
+          <ul class="picks">
+            <li><span>Chilli Cheese Toast</span><em>Just served</em></li>
+            <li><span>Paneer Tikka Sandwich</span><em>Just served</em></li>
+            <li><span>Classic Garlic Bread</span><em>+1 for a drink</em></li>
+          </ul>
+        </div>
+        <figure class="stop-fig rv"><img src="food-s.jpg" width="360" height="450" loading="lazy" decoding="async" alt="A sandwich on a plate in a café"></figure>
+      </li>
+      <li class="stop" data-from="18.5" data-to="21">
+        <p class="stop-t"><b>18:30</b><span>The long sit</span></p>
+        <div class="stop-body rv">
+          <p class="cat">Sweet Tooth X 32</p>
+          <h3 class="display">This is the hour the tables stop turning over.</h3>
+          <p class="say">Cake, coffee, and nobody in a hurry. If a café is a third place, this is the part of the day it earns.</p>
+          <ul class="picks">
+            <li><span>Dutch Truffle Cake</span><em>Classic</em></li>
+            <li><span>Signature Choco Fantasy</span><em>Just served</em></li>
+            <li><span>Gooey Fudgy Brownie</span><em>Warm</em></li>
+          </ul>
+        </div>
+        <figure class="stop-fig rv"><img src="cake-s.jpg" width="360" height="450" loading="lazy" decoding="async" alt="A slice of chocolate cake on a wooden slab"></figure>
+      </li>
+      <li class="stop" data-from="21" data-to="23">
+        <p class="stop-t"><b>22:30</b><span>Last order</span></p>
+        <div class="stop-body rv">
+          <p class="cat">Closing</p>
+          <h3 class="display">One more cold coffee, then the chairs go up.</h3>
+          <p class="say">The machine gets cleaned, the last glass gets poured, the lights go off at eleven. Back at nine.</p>
+          <ul class="picks">
+            <li><span>Last order</span><em>22:30</em></li>
+            <li><span>Counter closes</span><em>23:00</em></li>
+          </ul>
+        </div>
+        <figure class="stop-fig rv"><img src="counter-s.jpg" width="360" height="450" loading="lazy" decoding="async" alt="A café counter under hanging bulbs"></figure>
+      </li>
+    </ol>
+    </div>
+  </section>
+
+  <section class="board wrap" id="menu">
+    <div>
+      <p class="kicker rv">The full board</p>
+      <h2 class="display rv">What’s on, all day</h2>
+      <div class="tabs rv" role="tablist" aria-label="Menu categories">
+        <button class="tab" role="tab" aria-selected="true" data-cat="hot">Hot Classics</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="chill">All-Time Chillers</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="day">All-Day Delights</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="sweet">Sweet Tooth X 32</button>
+      </div>
+      <p class="fine rv" style="margin-top:18px">Item names and descriptions are Café Coffee Day’s own, read off their published menu boards on 31 December 2026. Prices change by city and counter, so none are shown here; the bill is at the counter.</p>
+    </div>
+    <ul class="menu" id="menuList" aria-live="polite"></ul>
+  </section>
+
+  <section class="cafes wrap" id="cafes">
+    <p class="kicker rv">Cafés near you</p>
+    <h2 class="display rv">900+ counters.<br>One near you.</h2>
+    <p class="fine rv">Café Coffee Day runs more than 900 outlets across India. Pick a city and the counters nearest you come up first, with whether they are open right now.</p>
+    <div class="cities rv" role="group" aria-label="Choose a city">
+      <button class="city" aria-pressed="true" data-city="Indore">Indore</button>
+      <button class="city" aria-pressed="false" data-city="Ujjain">Ujjain</button>
+      <button class="city" aria-pressed="false" data-city="Bhopal">Bhopal</button>
+      <button class="city" aria-pressed="false" data-city="Mumbai">Mumbai</button>
+      <button class="city" aria-pressed="false" data-city="Bengaluru">Bengaluru</button>
+    </div>
+    <ul class="outlets" id="outlets"></ul>
+    <p class="fine" style="margin-top:14px">Outlets shown are sample rows for this concept, not a live store list.</p>
+    <figure class="cafe-fig rv"><img src="cafe.jpg" width="800" height="600" loading="lazy" decoding="async" alt="People at tables inside a café"></figure>
+  </section>
+
+  <footer class="wrap">
+    <p class="foot-mark">Café Coffee Day</p>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="https://www.cafecoffeeday.com/cafe-menu">Cafe Menu</a>
+      <a href="https://www.cafecoffeeday.com/store-locator">Café Finder</a>
+      <a href="https://www.cafecoffeeday.com/about-us">About us</a>
+      <a href="https://www.cafecoffeeday.com/business">Business</a>
+      <a href="https://www.cafecoffeeday.com/careers">Careers</a>
+    </nav>
+    <p class="disclaimer">Concept redesign. Not affiliated with Cafe Coffee Day.</p>
+    <p class="credits">
+      A design study by Diviksh Mendiratta, December 2026. Menu names and descriptions come from Café Coffee Day’s published menu boards (read 31 Dec 2026); “900+ outlets” is from their store locator. Photography is openly licensed from Unsplash (Unsplash License) and is not Café Coffee Day’s: <a href="https://images.unsplash.com/photo-1635902981695-4bb5b00f5713">cappuccino</a>, <a href="https://images.unsplash.com/photo-1461023058943-07fcbe16d735">iced latte</a>, <a href="https://images.unsplash.com/photo-1539252554453-80ab65ce3586">sandwich</a>, <a href="https://images.unsplash.com/photo-1722673353577-350697f89b31">chocolate cake</a>, <a href="https://images.unsplash.com/photo-1511081692775-05d0f180a065">counter</a>, <a href="https://images.unsplash.com/photo-1521017432531-fbd92d768814">café interior</a>. Typeface: Rozha One (SIL Open Font License).
+    </p>
+  </footer>
+</main>
+
+<nav class="dock" aria-label="Quick actions">
+  <a href="#menu">Menu</a>
+  <a href="#cafes">Cafés</a>
+  <button class="primary" id="bagBtn">Order<span id="bagCount">0</span></button>
+</nav>
+
+<div class="sheet" id="index" role="dialog" aria-modal="true" aria-label="Index">
+  <div class="sheet-top"><span class="kicker">Index</span><button class="close" data-close="index">Close</button></div>
+  <div class="wrap">
+    <h2 class="display">Go to</h2>
+    <ul class="sheet-list">
+      <li><a href="#menu" data-close-link>Menu <small>The board</small></a></li>
+      <li><a href="#day" data-close-link>The day <small>09:00 → 23:00</small></a></li>
+      <li><a href="#cafes" data-close-link>Cafés <small>900+</small></a></li>
+      <li><a href="#bag" data-open-bag>Your order <small id="idxBag">Empty</small></a></li>
+    </ul>
+  </div>
+</div>
+
+<div class="sheet" id="bag" role="dialog" aria-modal="true" aria-label="Your order">
+  <div class="sheet-top"><span class="kicker">Your order</span><button class="close" data-close="bag">Close</button></div>
+  <div class="wrap">
+    <h2 class="display">For pickup</h2>
+    <ul class="sheet-list" id="bagList" style="font-family:var(--sans)"></ul>
+    <div id="bagFoot">
+      <p class="fine" style="margin:16px 0">Pickup at the counter. Prices vary by city, so the bill is settled there.</p>
+      <button class="btn red" id="sendBtn" style="width:100%">Confirm pickup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(s,c){return (c||document).querySelector(s)};
+  var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+
+  /* ---------- menu data: names and descriptions from CCD's published menu boards ---------- */
+  var CATS={
+    hot:{name:"Hot Classics",items:[
+      ["Filter Coffee","Classic South Indian style coffee you can’t resist","Best-seller"],
+      ["Cappuccino","Get things done with a dark espresso in thick milk foam","Best-seller"],
+      ["Café Latte","Brewing happy moments with rich espresso and steamed milk","Best-seller"],
+      ["Flat White","Smoothen your mood with shots of espresso in steamed milk",""],
+      ["Hot Velvet Coffee","The trendy and delicious Dalgona coffee in a hot new avatar","Must try"],
+      ["Inverted Cappuccino","Turn your blues upside down with steamed milk and a coffee ring","CCD original"],
+      ["Café Mocha","Warm your heart with an espresso layered with chocolate sauce",""],
+      ["Café Americano","Shots of espresso in hot water to shoot those blues","Vegan"],
+      ["Espresso","Power up your day with our all-time favourite black coffee","Vegan"],
+      ["Soya Cappuccino","Energize your day with steamed soy milk and a shot of espresso","Vegan"],
+      ["Honey Cinnamon Coffee","Come alive with the goodness of honey and cinnamon in coffee",""],
+      ["Lemon Green Coffee","Rich green coffee with the goodness of antioxidants and lemon",""]
+    ]},
+    chill:{name:"All-Time Chillers",items:[
+      ["Signature Cold Coffee","You can never go wrong with the classic cold coffee","Classic"],
+      ["Tropical Iceberg","A sip of the most delicious brain freeze with chocolate notes","Best-seller"],
+      ["Cold Velvet Coffee","Cool off with this cool velvety coffee, topped with rich milk foam","CCD original"],
+      ["Iced Latte","Your cup of smooth and cool to keep summer blues away","Just served"],
+      ["Iced Filter Coffee","The classic South Indian style coffee goes cool","Just served"],
+      ["Iced Americano","Shots of espresso drowning in ices","Just served"],
+      ["Iced Mocha","Stay calm with cold chocolate and coffee on the rocks","Just served"],
+      ["Iced Cappuccino","Just the classic cappuccino on the rocks","Just served"],
+      ["Tangerine White Chocolate Iced Coffee","Creamy and chocolatey coffee with subtle citrusy notes","CCD original"],
+      ["Iced Chai Latte","The classic tea goes cool to make it up to your mood",""],
+      ["Vegan Shake","When coffee is your poison and no dairy is your choice","Vegan"],
+      ["Classic Lemonade","Whether life gives you lemons or not, a lemonade is always a good idea",""]
+    ]},
+    day:{name:"All-Day Delights",items:[
+      ["Chilli Cheese Toast","The toast to raise when your hunger’s ablaze","Just served"],
+      ["Paneer Tikka Sandwich","Say “Paneer!” with our juicy paneer tikka, sandwiched with juicy veggies","Just served"],
+      ["Spinach Corn ’n’ Cheese Sandwich","The delightful trio of spinach, corn and cheese, sandwiched to tantalize your taste buds","Just served"],
+      ["Tandoori Chicken Sandwich","Juicy chicken stuffed with fresh and crispy veggies to make your palate happy","Just served"],
+      ["Smoked Chicken Garlic Bread","The perfect hunger-pang beater. Smoked chicken with salad and mayo on garlic bread",""],
+      ["Cheese Tomato Croissant Sliders","Bright mornings, tomato and cheese stuffed in a pair of warm croissants","Just served"],
+      ["Classic Garlic Bread","A dish so classic, it’s a perfect +1 for every drink in our menu",""],
+      ["Chocolate Croissant","A pair of sweet croissants with choco hugs","Just served"],
+      ["Chutney Cheese Bun","Bringing back one of your favourite school-time snacks","Just served"],
+      ["Chocolate Muffin","The best choice when you want food but chocolate is the mood",""]
+    ]},
+    sweet:{name:"Sweet Tooth X 32",items:[
+      ["Dutch Truffle Cake","Make your occasions unforgettable with the classic, sinful chocolate truffle cake","Classic"],
+      ["Signature Choco Fantasy","So chocolatey and creamy, our signature chocolate ganache feels paradise","Just served"],
+      ["Red Velvet Cake","Creamy, rich and droolsome, this red pan is all you need to go from merry to merrier",""],
+      ["Butterscotch Crunch Cake","When special moments call, here’s a cake with heavenly crunchiness and creaminess",""],
+      ["Classic New York Cheesecake","The most iconic cheesecake of all time is here to show you a good time",""],
+      ["Strawbelicious Cheesecake","An out-of-the-world cheesecake with strawberry compote","Just served"],
+      ["Hazelnut Brownie","The only time Hazelnut wins against the chocolate brownie",""],
+      ["Gooey Fudgy Brownie","Brownie or fudge? Indulge in both as we spoil you with servings of vanilla and choco ice cream",""],
+      ["Classic Hot Fudge Sundae","Enjoy the goodness of vanilla ice cream and nuts dipping with the sinful hot fudge sauce",""],
+      ["Chocolate Nirvana Sundae","Rich chocolate pastry, choco fudge, vanilla and choco ice cream. It’s the best of 3 worlds",""],
+      ["Caramel Me Sundae","Vanilla ice cream, biscuit crumbs and nuts served with generous caramel sauce to drive you nuts",""],
+      ["Red Velvet Heaven","A slice of red velvet divineness we bet you can’t resist",""]
+    ]}
+  };
+
+  /* ---------- the counter's day ---------- */
+  var OPEN=9, LAST=22.5, CLOSE=23;
+  var DAYPARTS=[
+    {from:9,to:11.5,line:"is on its first brew.",cat:"Hot Classics",item:"Filter Coffee",img:"hot.jpg",alt:"A cappuccino on a wooden tray beside a spoon",lede:"Filter coffee and flat whites are coming off the bar. The first hour belongs to the regulars.",cta:"Order for pickup"},
+    {from:11.5,to:15,line:"is pouring cold coffee.",cat:"All-Time Chillers",item:"Signature Cold Coffee",img:"iced.jpg",alt:"An iced latte in a glass on a table",lede:"Ice comes out at half eleven and stays out till close. Cold coffee does the heavy lifting.",cta:"Order for pickup"},
+    {from:15,to:18.5,line:"is on the toaster.",cat:"All-Day Delights",item:"Chilli Cheese Toast",img:"food.jpg",alt:"A sandwich on a plate in a café",lede:"Toasted, grilled, sandwiched. The three o’clock hunger gets met on the savoury side of the board.",cta:"Order for pickup"},
+    {from:18.5,to:21,line:"is on the long sit.",cat:"Sweet Tooth X 32",item:"Dutch Truffle Cake",img:"cake.jpg",alt:"A slice of chocolate cake on a wooden board",lede:"Cake and coffee, tables taken. This is the hour the place fills up and nobody leaves.",cta:"Order for pickup"},
+    {from:21,to:23,line:"is on last orders.",cat:"Sweet Tooth X 32",item:"Gooey Fudgy Brownie",img:"cake.jpg",alt:"A slice of chocolate cake on a wooden board",lede:"Last order at 22:30, lights off at eleven. The machine is already being cleaned.",cta:"See the board"}
+  ];
+
+  function hoursNow(d){return d.getHours()+d.getMinutes()/60}
+  function partFor(h){
+    for(var i=0;i<DAYPARTS.length;i++){if(h>=DAYPARTS[i].from&&h<DAYPARTS[i].to)return DAYPARTS[i]}
+    return null;
+  }
+  function clockText(d){
+    var h=d.getHours(),m=d.getMinutes(),ap=h>=12?"pm":"am",hh=h%12;if(hh===0)hh=12;
+    return hh+":"+(m<10?"0":"")+m+" "+ap;
+  }
+  var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+  var heroLine=$("#heroLine"),heroLede=$("#heroLede"),heroCat=$("#heroCat"),heroItem=$("#heroItem"),
+      heroImg=$("#heroImg"),heroCta=$("#heroCta"),clock=$("#clock"),today=$("#today"),
+      stateText=$("#stateText"),dot=$("#dot"),nowMark=$("#nowMark"),stops=$$(".stop");
+
+  function paint(){
+    var d=new Date(),h=hoursNow(d);
+    clock.textContent=clockText(d);
+    today.textContent=d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3);
+    var open=h>=OPEN&&h<CLOSE;
+    var p=partFor(h);
+    if(!open){
+      stateText.textContent="Closed · opens 09:00";dot.classList.add("shut");
+      heroLine.textContent="is shut for the night.";
+      heroLede.textContent="Back at nine. The chairs are already up, and the board starts again with filter coffee.";
+      heroCta.textContent="See the board";
+    }else{
+      stateText.textContent="Open · till 23:00";dot.classList.remove("shut");
+      if(p){
+        if(heroLine.textContent!==p.line){heroLine.textContent=p.line}
+        heroLede.textContent=p.lede;
+        heroCat.textContent=p.cat;heroItem.textContent=p.item;heroCta.textContent=p.cta;
+        if(heroImg.getAttribute("src")!==p.img){heroImg.src=p.img;heroImg.alt=p.alt}
+      }
+    }
+    // stops: past / current
+    stops.forEach(function(li){
+      var f=+li.dataset.from,t=+li.dataset.to;
+      li.classList.toggle("past",h>=t);
+      li.classList.toggle("now-stop",h>=f&&h<t);
+    });
+    // now marker
+    var pct=Math.min(1,Math.max(0,(h-OPEN)/(CLOSE-OPEN)));
+    nowMark.style.top=(pct*100)+"%";
+    nowMark.style.opacity=open?1:.35;
+    // bag hint on the hero cta is handled below
+  }
+  paint();
+  setInterval(paint,20000);
+
+  /* ---------- scroll: rail fill, header hide, reveals ---------- */
+  var railFill=$("#railFill"),bar=$("#bar"),dayEl=$("#day"),ticking=false,lastY=0;
+  function onScroll(){
+    var y=window.pageYOffset;
+    var r=dayEl.getBoundingClientRect();
+    var vh=window.innerHeight;
+    var total=r.height;
+    var seen=Math.min(total,Math.max(0,vh*0.55-r.top));
+    railFill.style.height=(seen/total*100)+"%";
+    if(y>140&&y>lastY+6){bar.classList.add("hide")}
+    else if(y<lastY-6||y<140){bar.classList.remove("hide")}
+    lastY=y;ticking=false;
+  }
+  addEventListener("scroll",function(){if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}});
+    },{rootMargin:"0px 0px -8% 0px",threshold:.12});
+    $$(".rv,.hero-fig").forEach(function(el){io.observe(el)});
+  }else{$$(".rv").forEach(function(el){el.classList.add("in")})}
+
+  /* ---------- board ---------- */
+  var menuList=$("#menuList"),tabs=$$(".tab");
+  function renderMenu(key){
+    var cat=CATS[key];menuList.innerHTML="";
+    cat.items.forEach(function(it,i){
+      var li=document.createElement("li");
+      li.style.animationDelay=(i*18)+"ms";
+      var n=document.createElement("p");n.className="n";n.textContent=it[0];
+      if(it[2]){var em=document.createElement("em");em.textContent=it[2];n.appendChild(em)}
+      var d=document.createElement("p");d.className="d";d.textContent=it[1];
+      var b=document.createElement("button");b.className="add";b.type="button";
+      b.textContent=bag[it[0]]?"✓":"+";b.dataset.on=bag[it[0]]?"1":"0";
+      b.setAttribute("aria-label","Add "+it[0]+" to your order");
+      b.addEventListener("click",function(){addItem(it[0])});
+      li.appendChild(n);li.appendChild(d);li.appendChild(b);menuList.appendChild(li);
+    });
+  }
+  tabs.forEach(function(t){
+    t.addEventListener("click",function(){
+      tabs.forEach(function(o){o.setAttribute("aria-selected",o===t?"true":"false")});
+      renderMenu(t.dataset.cat);
+    });
+  });
+
+  /* ---------- bag ---------- */
+  var bag={},bagCount=$("#bagCount"),bagList=$("#bagList"),bagFoot=$("#bagFoot"),bagBtn=$("#bagBtn"),idxBag=$("#idxBag");
+  function bagTotal(){return Object.keys(bag).reduce(function(s,k){return s+bag[k]},0)}
+  function syncBag(){
+    var n=bagTotal();
+    bagCount.textContent=n;bagCount.classList.toggle("on",n>0);
+    idxBag.textContent=n?(n+" item"+(n>1?"s":"")):"Empty";
+    $$(".add").forEach(function(b){
+      var nm=b.getAttribute("aria-label").replace(/^Add | to your order$/g,"");
+      b.textContent=bag[nm]?"✓":"+";b.dataset.on=bag[nm]?"1":"0";
+    });
+    renderBag();
+  }
+  function addItem(name){bag[name]=(bag[name]||0)+1;syncBag()}
+  function renderBag(){
+    bagList.innerHTML="";
+    var keys=Object.keys(bag);
+    if(!keys.length){
+      var li=document.createElement("li");li.style.padding="18px 0";li.style.color="var(--soft)";
+      li.textContent="Nothing yet. Add something from the board.";bagList.appendChild(li);
+      bagFoot.style.display="none";return;
+    }
+    bagFoot.style.display="block";
+    keys.forEach(function(k){
+      var li=document.createElement("li");li.className="bag-item";
+      var n=document.createElement("p");n.className="bn";n.textContent=k;
+      var c=document.createElement("p");c.className="bc";c.textContent="Pickup at the counter";
+      var q=document.createElement("div");q.className="qty";
+      var mi=document.createElement("button");mi.type="button";mi.textContent="–";mi.setAttribute("aria-label","One less "+k);
+      var ct=document.createElement("b");ct.textContent=bag[k];
+      var pl=document.createElement("button");pl.type="button";pl.textContent="+";pl.setAttribute("aria-label","One more "+k);
+      mi.addEventListener("click",function(){bag[k]--;if(bag[k]<=0)delete bag[k];syncBag()});
+      pl.addEventListener("click",function(){bag[k]++;syncBag()});
+      q.appendChild(mi);q.appendChild(ct);q.appendChild(pl);
+      li.appendChild(n);li.appendChild(c);li.appendChild(q);bagList.appendChild(li);
+    });
+  }
+
+  /* ---------- sheets ---------- */
+  function openSheet(id){
+    var s=document.getElementById(id);s.classList.add("open");
+    s.setAttribute("tabindex","-1");s.focus({preventScroll:true});
+    document.body.style.overflow="hidden";
+    if(id==="bag")renderBag();
+  }
+  function closeSheet(id){
+    document.getElementById(id).classList.remove("open");
+    document.body.style.overflow="";
+  }
+  $("#idxBtn").addEventListener("click",function(){openSheet("index")});
+  bagBtn.addEventListener("click",function(){openSheet("bag")});
+  $$("[data-close]").forEach(function(b){b.addEventListener("click",function(){closeSheet(b.dataset.close)})});
+  $$("[data-close-link]").forEach(function(a){a.addEventListener("click",function(){closeSheet("index")})});
+  $$("[data-open-bag]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();closeSheet("index");setTimeout(function(){openSheet("bag")},260)})});
+  addEventListener("keydown",function(e){if(e.key==="Escape"){$$(".sheet.open").forEach(function(s){closeSheet(s.id)})}});
+  $("#sendBtn").addEventListener("click",function(){
+    var n=bagTotal();
+    bagFoot.innerHTML='<div class="sent"><h3>Order noted.</h3><p class="fine" style="margin:0 0 8px">'+n+' item'+(n>1?"s":"")+' for pickup. In a real build this would print at the counter and start a timer.</p><p class="fine" style="margin:0">This is a concept, so nothing was sent anywhere.</p></div>';
+    bag={};syncBag();
+  });
+
+  /* ---------- cafes ---------- */
+  var OUTLETS={
+    Indore:[["Sapna Sangeeta","Ground floor, main road · 2.1 km"],["Vijay Nagar","Near the square · 4.4 km"],["Palasia","Old Palasia, above the bank · 1.2 km"]],
+    Ujjain:[["Nanakheda","Opposite the bus stand · 1.0 km"],["Freeganj","Near the tower · 2.6 km"],["Dewas Road","Highway side · 5.3 km"]],
+    Bhopal:[["MP Nagar","Zone 1, main market · 3.2 km"],["New Market","First floor · 1.8 km"],["Arera Colony","E-7, near the park · 4.9 km"]],
+    Mumbai:[["Bandra Linking Road","Opposite the shoe market · 1.4 km"],["Andheri Lokhandwala","Back road · 3.6 km"],["Powai","Hiranandani Gardens · 6.1 km"]],
+    Bengaluru:[["Indiranagar 100ft Road","Near the metro · 1.1 km"],["Koramangala 5th Block","80 feet road · 2.7 km"],["MG Road","Near the metro station · 3.9 km"]]
+  };
+  function renderOutlets(city){
+    var ul=$("#outlets");ul.innerHTML="";
+    OUTLETS[city].forEach(function(o,i){
+      var li=document.createElement("li");
+      var n=document.createElement("p");n.className="o-n";n.textContent=o[0];
+      var d=document.createElement("p");d.className="o-d";d.textContent=o[1];
+      var t=document.createElement("p");t.className="o-t"+(new Date().getHours()<23?" open":"");
+      t.textContent=new Date().getHours()<23?"Open":"Shut";
+      li.appendChild(n);li.appendChild(d);li.appendChild(t);ul.appendChild(li);
+    });
+  }
+  $$(".city").forEach(function(c){
+    c.addEventListener("click",function(){
+      $$(".city").forEach(function(o){o.setAttribute("aria-pressed",o===c?"true":"false")});
+      renderOutlets(c.dataset.city);
+    });
+  });
+  renderOutlets("Indore");
+
+  renderMenu("hot");
+  syncBag();
+})();
+</script>
+</body>
+</html>
